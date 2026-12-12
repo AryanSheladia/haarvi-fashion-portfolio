@@ -1,86 +1,95 @@
-"""Extract and optimise Haarvi's own portfolio assets without modifying the source."""
+"""Extract individual artwork and photographs; never render PDF pages for the site."""
 from pathlib import Path
-from pypdf import PdfReader, PdfWriter
-from PIL import Image, ImageOps, ImageDraw
-import subprocess
+from pypdf import PdfReader
+from PIL import Image, ImageOps, ImageChops, ImageDraw
 import json
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT.parent / 'Fashion 2.pdf'
 ASSETS = ROOT / 'public' / 'assets'
 ASSETS.mkdir(parents=True, exist_ok=True)
-reader = PdfReader(SOURCE)
-photos = {
-    'haarvi': (2, 1),
-    'melted-city-runway': (10, 1), 'melted-city-detail': (10, 2),
-    'patiala-editorial': (16, 1), 'patiala-portrait': (16, 2),
-    'colour-runway': (22, 1), 'colour-back': (22, 2),
-    'britpop-guitar': (26, 1), 'britpop-standing': (26, 2), 'britpop-reclining': (26, 3),
-    'biomaterial-bag': (27, 1), 'biomaterial-details': (30, 1),
-    'sacred-corset': (31, 1), 'sacred-final': (36, 1),
+reader = PdfReader(ROOT.parent / 'Fashion 2.pdf')
+
+# Crops separate a single photo or drawing from a flattened embedded contact sheet.
+# Coordinates refer to that original image, never to the surrounding PDF page.
+items = {
+ 'haarvi': (2,1,(.20,.40,.76,.98),False),
+ 'melted-city-runway': (10,1,None,False), 'melted-city-detail': (10,2,None,False),
+ 'patiala-editorial': (16,1,None,False), 'patiala-portrait': (16,2,None,False),
+ 'colour-runway': (22,1,None,False), 'colour-back': (22,2,None,False),
+ 'britpop-guitar': (26,1,None,False), 'britpop-standing': (26,2,None,False),
+ 'britpop-reclining': (26,3,None,False),
+ 'biomaterial-bag': (27,1,(.051,.211,.320,.595),False),
+ 'study-melted-heat': (5,1,None,False),
+ 'study-melted-architecture': (5,2,None,False),
+ 'study-melted-volume': (7,2,(.04,.10,.325,.94),True),
+ 'study-melted-drape': (7,2,(.325,.10,.63,.94),True),
+ 'study-melted-front': (9,1,(.02,.03,.43,.94),True),
+ 'study-melted-back': (9,1,(.43,.03,.98,.98),True),
+ 'study-patiala-heritage': (12,1,None,False),
+ 'study-patiala-pleats': (12,3,None,False),
+ 'study-patiala-drape-a': (14,2,None,True),
+ 'study-patiala-drape-b': (14,3,None,True),
+ 'study-patiala-final': (15,1,None,True),
+ 'study-colour-market': (18,2,None,False),
+ 'study-colour-flowers': (18,3,None,False),
+ 'study-colour-fruit': (18,4,None,False),
+ 'study-colour-silhouette': (20,1,(.08,.01,.28,.50),True),
+ 'study-colour-front': (21,1,(.02,.02,.49,.99),True),
+ 'study-colour-back': (21,1,(.50,.02,.99,.99),True),
+ 'study-britpop-band': (24,1,None,False),
+ 'study-britpop-style': (24,3,None,False),
+ 'study-material-peels': (28,1,(486/1579,554/891,848/1579,850/891),False),
+ 'study-material-pour': (28,1,(299/1579,0,578/1579,551/891),False),
+ 'study-material-paste': (28,1,(720/1579,0,1029/1579,551/891),False),
+ 'study-material-trial-a': (29,1,(655/1542,280/1089,970/1542,704/1089),False),
+ 'study-material-trial-b': (29,1,(1004/1542,224/1089,1363/1542,704/1089),False),
+ 'study-bag-alternate': (27,1,(.542,.263,.780,.641),False),
+ 'study-patola-loom': (32,1,None,False),
+ 'study-patola-weave': (32,3,None,False),
+ 'study-sacred-geometry': (32,4,None,True),
+ 'study-corset-draft-a': (34,3,None,True),
+ 'study-corset-draft-b': (34,4,None,True),
+ 'study-corset-illustration': (35,1,(.12,.12,.48,.91),True),
+ 'study-corset-front': (36,1,(.50,0,1,1),True),
+ 'study-corset-back': (36,1,(0,0,.50,1),True),
 }
-for name, (page, index) in photos.items():
-    im = reader.pages[page-1].images[index].image.copy()
-    im = ImageOps.exif_transpose(im)
-    if name == 'haarvi':
-        w,h=im.size; im=im.crop((int(w*.20),int(h*.40),int(w*.76),int(h*.98)))
-    elif name == 'biomaterial-bag':
-        w,h=im.size; im=im.crop((int(w*.051),int(h*.211),int(w*.320),int(h*.595)))
-    elif name == 'sacred-corset':
-        im=im.crop((770,0,1420,960))
-    for suffix, size in [('', 1500), ('-small', 640)]:
-        out = im.copy()
-        out.thumbnail((size, size), Image.Resampling.LANCZOS)
-        out.save(ASSETS / (name + suffix + '.webp'), 'WEBP', quality=86, method=6)
-    print(name, im.size)
 
-boards = {
-    'melted-research': 5, 'melted-moodboard': 6, 'melted-sketches': 7, 'melted-illustration': 9,
-    'patiala-moodboard': 13, 'patiala-sketches': 14, 'patiala-illustration': 15,
-    'colour-research': 18, 'colour-concept': 19, 'colour-sketches': 20, 'colour-illustration': 21,
-    'britpop-moodboard': 25,
-    'biomaterial-research': 28, 'biomaterial-experiments': 29,
-    'sacred-research': 32, 'sacred-moodboard': 33, 'sacred-sketches': 34, 'sacred-illustration': 35,
-}
-for name, page in boards.items():
-    tmp = ROOT / 'tmp' / 'pdfs' / name
-    subprocess.run(['pdftoppm', '-f', str(page), '-l', str(page), '-scale-to', '1800', '-singlefile', '-png', str(SOURCE), str(tmp)], check=True, capture_output=True)
-    im = Image.open(str(tmp) + '.png')
-    im.save(ASSETS / (name + '.webp'), 'WEBP', quality=88, method=6)
-    print(name, 'page', page)
+def trim_paper(im):
+    # Remove only unused outer canvas, preserving the original artwork.
+    rgb=Image.new('RGB',im.size,'white')
+    if im.mode=='RGBA': rgb.paste(im,mask=im.getchannel('A'))
+    else: rgb.paste(im.convert('RGB'))
+    mask=ImageChops.difference(rgb,Image.new('RGB',rgb.size,'white')).convert('L')
+    bounds=mask.point(lambda v:255 if v>45 else 0).getbbox()
+    if bounds:
+        pad=max(8,int(max(im.size)*.025)); l,t,r,b=bounds
+        return rgb.crop((max(0,l-pad),max(0,t-pad),min(rgb.width,r+pad),min(rgb.height,b+pad)))
+    return rgb
 
-# Keep text, links and vector art; downsample only the oversized embedded images.
-writer = PdfWriter(clone_from=SOURCE)
-seen = set()
-for page in writer.pages:
-    for asset in page.images:
-        key = asset.indirect_reference.idnum if asset.indirect_reference else asset.name
-        if key in seen:
-            continue
-        seen.add(key)
-        im = asset.image.copy()
-        im.thumbnail((1600,1600), Image.Resampling.LANCZOS)
-        if im.mode == 'RGBA':
-            bg=Image.new('RGBA',im.size,'white'); bg.alpha_composite(im); im=bg.convert('RGB')
-        else:
-            im=im.convert('RGB')
-        im.info.clear()
-        asset.replace(im, quality=80)
-writer.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
-writer.write(ASSETS / 'haarvi-patel-portfolio.pdf')
-print('Web PDF bytes:', (ASSETS / 'haarvi-patel-portfolio.pdf').stat().st_size)
-metadata={p.stem: {'width':Image.open(p).width, 'height':Image.open(p).height} for p in ASSETS.glob('*.webp')}
-(ASSETS/'image-meta.json').write_text(json.dumps(metadata))
-
-thumbs = [(name, Image.open(ASSETS / (name+'.webp'))) for name in photos]
-sheet = Image.new('RGB', (1200, ((len(thumbs)+4)//5)*290), '#eee')
-draw = ImageDraw.Draw(sheet)
-for i, (name, im) in enumerate(thumbs):
-    x, y = (i%5)*240, (i//5)*290
-    if im.mode == 'RGBA':
-        bg = Image.new('RGBA', im.size, '#e7d8d6')
-        bg.alpha_composite(im)
-        im = bg.convert('RGB')
-    sheet.paste(ImageOps.contain(im, (230, 250)), (x, y+28))
-    draw.text((x+3, y+6), name, fill='#222')
-sheet.save(ROOT / 'tmp' / 'pdfs' / 'assets-contact.jpg')
+metadata={}
+for name,(page,index,crop,trim) in items.items():
+    im=ImageOps.exif_transpose(reader.pages[page-1].images[index].image.copy())
+    if crop:
+        w,h=im.size
+        im=im.crop(tuple(round(v*(w if i%2==0 else h)) for i,v in enumerate(crop)))
+    if trim: im=trim_paper(im)
+    for suffix,limit in [('',1500),('-small',640)]:
+        out=im.copy();out.thumbnail((limit,limit),Image.Resampling.LANCZOS)
+        out.save(ASSETS/(name+suffix+'.webp'),'WEBP',quality=88,method=6)
+        metadata[name+suffix]={'width':out.width,'height':out.height}
+for path in ASSETS.glob('*.webp'):
+    if path.stem not in metadata:
+        with Image.open(path) as im: metadata[path.stem]={'width':im.width,'height':im.height}
+(ASSETS/'image-meta.json').write_text(json.dumps(metadata),encoding='utf-8')
+audit=ROOT/'tmp'/'editorial-source';audit.mkdir(parents=True,exist_ok=True)
+(audit/'provenance.json').write_text(json.dumps({k:{'page':v[0],'image':v[1],'crop':v[2]} for k,v in items.items()},indent=2))
+names=[n for n in items if n.startswith('study-')]
+for start in range(0,len(names),16):
+    group=names[start:start+16]
+    sheet=Image.new('RGB',(1200,((len(group)+3)//4)*300),'#eee');draw=ImageDraw.Draw(sheet)
+    for i,name in enumerate(group):
+        im=Image.open(ASSETS/(name+'.webp')); x,y=i%4*300,i//4*300
+        sheet.paste(ImageOps.contain(im.convert('RGB'),(285,258)),(x+7,y+30))
+        draw.text((x+7,y+8),name,fill='#111')
+    sheet.save(audit/f'curated-{start//16+1}.jpg')
+print(f'Extracted {len(items)} individual images. No PDF pages or download generated.')

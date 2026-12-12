@@ -1,3 +1,5 @@
+import { stories } from './stories.mjs';
+
 export const profile = {
   name: 'Haarvi Patel',
   email: 'haarvi066046@gmail.com',
@@ -21,11 +23,6 @@ export const projects = [
     research: 'The distinctive pleats and generous volume of the Patiala salwar became a starting point. Exploring contemporary styling possibilities helped carry its original identity into a different visual setting.',
     hero: ['patiala-editorial', 'patiala-portrait'],
     heroAlts: ['Full-length editorial photograph of the draped Patiala garment', 'Seated editorial portrait showing the garment’s drape and shoulder detail'],
-    boards: [
-      ['patiala-moodboard', 'Mood & references', 'Traditional silhouettes and contemporary draping references from the original project moodboard.'],
-      ['patiala-sketches', 'Exploring the silhouette', 'A series of garment sketches exploring drape, proportion and volume.'],
-      ['patiala-illustration', 'The final direction', 'The final fashion illustration for the contemporary Patiala silhouette.'],
-    ],
     outcome: 'The final shoot brings the garment’s movement and volume into focus through warm light, fluid poses and considered accessories.',
   },
   {
@@ -40,32 +37,20 @@ export const projects = [
     research: 'Research explored the visual effects of extreme heat on urban environments. Distortion, melting forms and fluid textures shaped the silhouette, colour palette and garment detailing.',
     hero: ['melted-city-runway', 'melted-city-detail'],
     heroAlts: ['Front runway view of Melted City with orange draping and sculptural neckline', 'Runway view showing the layered neckline and flowing garment'],
-    boards: [
-      ['melted-research', 'Heat as a starting point', 'Research into urban heat, architectural distortion and melting textures.'],
-      ['melted-moodboard', 'Structure meets fluidity', 'The original Melted City moodboard connecting architecture, draping and surface texture.'],
-      ['melted-sketches', 'From line to silhouette', 'Early garment sketches exploring structured bodices and fluid skirts.'],
-      ['melted-illustration', 'Colour & form', 'Final front and back illustrations in orange and plum.'],
-    ],
     outcome: 'Executed as a ready-to-wear garment for Bombay Times Fashion Week, the final look balances a sculptural upper silhouette with a flowing skirt.',
   },
   {
     slug: 'sacred-geometry', title: 'Sacred Geometry', originalTitle: 'Sacred Geometry',
     category: 'Fashion design', context: 'Patola-inspired corset',
-    cover: 'sacred-corset', coverAlt: 'Patola-inspired corset with geometric pink textile panels and sculptural burgundy sides',
+    cover: 'study-corset-front', coverAlt: 'Patola-inspired corset with geometric pink textile panels and sculptural burgundy sides',
     summary: 'Gujarati heritage, shaped into a contemporary form.',
     intro: 'An exploration of Gujarati roots through traditional Patola weaving and sacred geometry, translated into a contemporary corset.',
     concept: 'The project connects cultural heritage with modern garment design. Patola’s intricate patterns, symmetry and visual rhythm inform the placement of textile panels and the structure of the corset.',
     role: 'Exploration of Patola motifs and textile references, developing a corset design inspired by the traditional craft and its visual identity.',
     disciplines: ['Textile research', 'Pattern development', 'Corsetry'],
     research: 'Research focused on Gujarat’s traditional Patola textiles, geometric motifs and symmetry. Sacred geometry offered another way to consider how those forms could translate into a garment.',
-    hero: ['sacred-corset', 'sacred-final'],
+    hero: ['study-corset-front', 'study-corset-back'],
     heroAlts: ['Front view of the Patola-inspired corset on a dress form', 'Front and back views showing the geometric textile panels and laced corset construction'],
-    boards: [
-      ['sacred-research', 'Roots & references', 'Patola textile references, geometric motifs and sacred geometry studies.'],
-      ['sacred-moodboard', 'A visual language', 'The original moodboard combining textile heritage and corset references.'],
-      ['sacred-sketches', 'Shaping the pattern', 'Corset silhouette sketches exploring seam lines and panel placement.'],
-      ['sacred-illustration', 'Front & back', 'Final garment illustrations showing the corset design from both sides.'],
-    ],
     outcome: 'Geometric patterned panels and a shaped corset construction bring traditional textile references into a contemporary silhouette.',
   },
   {
@@ -80,12 +65,6 @@ export const projects = [
     research: 'Vegetable and fruit markets, alongside everyday street surroundings, revealed unexpected colour combinations. These natural pairings became the foundation of the garment’s colour story.',
     hero: ['colour-back', 'colour-runway'],
     heroAlts: ['Front runway view of the layered multicoloured garment', 'Back view showing the plum cape, green pleats and blue layered skirt'],
-    boards: [
-      ['colour-research', 'Colour in the everyday', 'Colour research photographed in fruit, vegetable and flower markets.'],
-      ['colour-concept', 'An unexpected palette', 'The original concept board assembling everyday colour combinations.'],
-      ['colour-sketches', 'Testing the combinations', 'Fashion illustrations exploring layered silhouettes and different colour placements.'],
-      ['colour-illustration', 'The final composition', 'Front and back fashion illustrations of the final layered look.'],
-    ],
     outcome: 'The final ready-to-wear runway look combines a cape, pleated details and layered ruffles in an intentionally unexpected palette.',
   },
   {
@@ -100,9 +79,6 @@ export const projects = [
     research: 'Research into 1990s Britpop focused on vintage British street style, oversized silhouettes, casual layering and rebellious styling. These references shaped the visual direction of the shoot.',
     hero: ['britpop-standing', 'britpop-guitar'],
     heroAlts: ['Standing fashion portrait with a tartan skirt and guitar', 'Britpop-inspired fashion photograph with acoustic guitar and layered styling'],
-    boards: [
-      ['britpop-moodboard', 'Music, youth & attitude', 'The original Britpop moodboard with music, street style and fashion references.'],
-    ],
     extraPhoto: 'britpop-reclining', extraAlt: 'Reclining editorial pose with an acoustic guitar in the foreground',
     outcome: 'The final photographs bring together casual layering, tartan and the recurring guitar motif in a cohesive visual story.',
   },
@@ -116,12 +92,10 @@ export const projects = [
     role: 'Experimentation with orange peel-based material and its application in accessory design, developing a bag through material innovation.',
     disciplines: ['Material research', 'Experimentation', 'Accessory design'],
     research: 'The research focuses on sustainable fashion and the use of natural waste as an alternative material. Orange peels were explored for their texture, flexibility and potential to become a usable material.',
-    hero: ['biomaterial-bag', 'biomaterial-details'],
+    hero: ['biomaterial-bag', 'study-bag-alternate'],
     heroAlts: ['Close view of the orange peel-based experimental bag', 'Multiple photographs showing the biomaterial bag’s textures, form and handles'],
-    boards: [
-      ['biomaterial-research', 'Rethinking the raw material', 'Research into orange peels and material-making experiments.'],
-      ['biomaterial-experiments', 'Learning through making', 'The original material exploration board with ingredients, techniques and unsuccessful trials.'],
-    ],
     outcome: 'The resulting accessory is a material experiment: a study of how natural waste can inform the form and surface of a fashion object.',
   },
 ];
+
+for (const project of projects) Object.assign(project, stories[project.slug]);
